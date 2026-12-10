@@ -51,7 +51,7 @@ def main():
     # ------------------------------------------------------------------
     # 2. Build the hierarchical DisulfideTree
     # ------------------------------------------------------------------
-    print("\n[2] Building DisulfideTree (binary → quadrant → sextant → octant)...")
+    print("\n[2] Building DisulfideTree (binary > quadrant > octant)...")
     t0 = time.time()
     tree = DisulfideTree(sslist)
     print(f"    {tree}")
@@ -106,10 +106,10 @@ def main():
             angles = ", ".join(f"{a:.1f}" for a in top_data.consensus_torsions)
             print(f"      consensus torsions: [{angles}]")
 
-        # Drill down: binary → quadrant → sextant → octant
+        # Drill down: binary > quadrant > octant
         print(f"\n    Drilling down from {top_binary}:")
         node = top_binary
-        for depth in range(3):
+        for depth in range(2):
             children = tree.children(node)
             if not children:
                 break

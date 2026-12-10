@@ -13,14 +13,17 @@ Dataset:  proteusPy disulfide database — 36 000+ experimentally determined
           disulfide bonds, each described by 5 backbone-independent dihedral
           angles: χ1, χ2, χ3, χ4, χ5  (degrees).
 
-Class hierarchy (primary branches of the DisulfideTree):
+Classifications:
   binary   (base 2, 2^5 =    32 classes): sign of each χ angle (0=neg, 2=pos)
   quadrant (base 4, 4^5 =  1024 classes): 90° quadrant of each χ
   sextant  (base 6, 6^5 =  7776 classes): 60° sextant of each χ
   octant   (base 8, 8^5 = 32768 classes): 45° octant of each χ
 
-Each level refines the previous.  A disulfide's full position in the tree is:
-  binary_id → quadrant_id → sextant_id → octant_id → individual bond
+Binary, quadrant and octant nest, and are the tiers of the DisulfideTree:
+  binary_id > quadrant_id > octant_id > individual bond
+Sextant is a classification of its own: 60° sectors straddle the 90° and 45°
+ones, so a sextant class lies inside one binary class but not inside one
+quadrant class, and an octant class not inside one sextant class.
 
 This script:
   1. Loads the database and extracts the 5-angle feature matrix.
@@ -54,7 +57,7 @@ from rich.table import Table
 
 console = Console()
 
-# Hierarchy constants (mirrors disulfide_tree.py)
+# Classifications recorded per hop (bases as in disulfide_tree.py)
 LEVELS = ("binary", "quadrant", "sextant", "octant")
 LEVEL_BASES = {"binary": 2, "quadrant": 4, "sextant": 6, "octant": 8}
 
@@ -120,8 +123,8 @@ def load_disulfides(subset: bool, n_sample: int, rng: np.random.Generator):
     X = np.array(angles_list, dtype=np.float32)
     console.print(f"  Valid disulfides: {len(X):,}  |  5D torsional space")
     console.print(
-        f"  Hierarchy: binary (2^5={2**5}) → quadrant (4^5={4**5}) → "
-        f"sextant (6^5={6**5}) → octant (8^5={8**5})"
+        f"  Classifications: binary (2^5={2**5}), quadrant (4^5={4**5}), "
+        f"sextant (6^5={6**5}), octant (8^5={8**5})"
     )
     return X, classes_list, ids
 
@@ -189,10 +192,10 @@ def _write_report(result, path_data, level_crossings, obs_summary, png_path, md_
         "",
         "---",
         "",
-        "## Class Hierarchy",
+        "## Classifications",
         "",
         "Disulfide bonds are classified by the sign/sector of each of the five",
-        "backbone-independent dihedral angles (χ₁–χ₅) at four levels of refinement:",
+        "backbone-independent dihedral angles (χ₁–χ₅) under four classifications:",
         "",
         "| Level | Base | Classes (theory) | Classes present |",
         "|-------|------|-----------------|-----------------|",
@@ -369,7 +372,7 @@ def main():
     args = parse_args()
     rng = np.random.default_rng(42)
 
-    console.rule("[bold blue]Disulfide Manifold Flight — Binary→Quadrant→Sextant→Octant")
+    console.rule("[bold blue]Disulfide Manifold Flight — Binary, Quadrant, Sextant, Octant")
     console.print(f"\n  Config: n={args.n}  k={args.k}  τ={args.tau}  w={args.w}\n")
 
     t0 = time.perf_counter()
@@ -417,10 +420,11 @@ def main():
     # Why octant → octant traverses the WHOLE manifold:
     #   - Octant is the finest grain: 45° sectors, 8^5 = 32768 possible classes.
     #   - Two maximally distant octant centroids sit at OPPOSITE ENDS of 5D space.
-    #   - Any path between them MUST cross binary, quadrant, and sextant boundaries
-    #     along the way — coarser boundaries are nested inside finer ones, so you
-    #     can't get from one extreme octant to another without traversing the whole
-    #     hierarchy from the inside out.
+    #   - Any path between them MUST cross binary and quadrant boundaries along
+    #     the way: every binary and quadrant boundary is also an octant boundary,
+    #     so you can't get from one extreme octant to another without traversing
+    #     the whole hierarchy from the inside out. It crosses sextant boundaries
+    #     too, though those are not part of the nesting.
     #   - Going binary→binary only guarantees one sign-level crossing (too coarse).
     # -----------------------------------------------------------------------
     console.print(

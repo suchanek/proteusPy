@@ -9,8 +9,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`DisulfideTree` is binary > quadrant > octant.** The sextant tier is
+  gone from the tree: `LEVELS` is `("binary", "quadrant", "octant")`, the
+  tree has no `...s` nodes, `DisulfideTree.levels` and its `repr` have no
+  sextant count, and `parent_class_id` takes `("quadrant", "binary")` or
+  `("octant", "quadrant")`. Octant classes sit one level higher, so
+  `max_depth=3` reaches them in `text_tree`, `png_tree` and `tree_3d`. The
+  sextant classification itself is unchanged: `classify_angles(angles, 6)`,
+  `LEVEL_BASES`, `LEVEL_SUFFIXES`, the `sextant` entry of a disulfide's
+  snippet, `DisulfideClassManager` and the loader's sextant classes all
+  work as before.
+
 ### Fixed
 
+- **`DisulfideTree` hung classes from parents that did not contain them.**
+  The parent of a class was found from the center angle of each segment,
+  which only works when the child base is a multiple of the parent base.
+  60 degree sextant segments straddle the 90 degree quadrant edges and 45
+  degree octant segments straddle the sextant edges, so on the 5,000-bond
+  subset 3,308 bonds sat under a quadrant class that was not their own and
+  2,955 under a sextant class that was not their own, and occupancy did not
+  sum down a branch. No parent map fixes this: assigning each class to the
+  parent holding most of its members still misplaces 28% and 37% of the
+  bonds. With the tiers at bases 2, 4 and 8 every bond sits under its own
+  class at each tier and a class's occupancy is the sum of its children's.
+  A parent map between bases that do not nest now raises `ValueError`.
 - **The chapter's title.** `CITATION.cff` and the README cite the Springer
   chapter by its final title, "Structural Analysis of Disulfide Bonds in
   the Worldwide Protein Data Bank Using proteusPy"; the proof corrections

@@ -21,7 +21,7 @@ This work introduces two modules that implement this separation:
    turtle for directional coherence.
 
 2. **DisulfideTree** — a hierarchical classification tree that organizes
-   175,000+ protein disulfide bonds into a four-level ontology and produces
+   175,000+ protein disulfide bonds into a three-level ontology and produces
    structured snippets for Knowledge Graph Retrieval-Augmented Generation
    (KGRAG).
 
@@ -137,20 +137,24 @@ each in [-180°, 180°]. The classification tree progressively quantizes this
 |-------|------|---------|----------|--------|
 | Binary | 2 | 2⁵ = 32 | 180° | `b` |
 | Quadrant | 4 | 4⁵ = 1,024 | 90° | `q` |
-| Sextant | 6 | 6⁵ = 7,776 | 60° | `s` |
 | Octant | 8 | 8⁵ = 32,768 | 45° | `o` |
 
-Each level refines the previous. Parent-child relationships are determined
-by center-angle mapping: the center of each finer bin falls deterministically
-into exactly one coarser bin.
+Each level refines the previous: 4 is a multiple of 2 and 8 of 4, so every
+finer bin lies inside exactly one coarser bin, and a class's occupancy is
+the sum of its children's.
+
+The sextant classes (base 6, 6⁵ = 7,776, 60° bins, suffix `s`) are a
+classification of their own and not a level of the tree. A 60° bin
+straddles the 90° and 45° bin edges, so a sextant class has no single
+quadrant parent and an octant class no single sextant parent. Each
+disulfide's snippet still reports its sextant class.
 
 ```
 root (175,000+ disulfides)
  └── 00000b  -LHSpiral (23.4%)        ← binary: click to see family
-      └── 33334q (5.1%)               ← quadrant: finer grouping
-           └── 553354s (1.2%)          ← sextant: finer still
-                └── 77544o (0.3%)      ← octant: finest classification
-                     └── 1egs_24_84    ← leaf: click to see disulfide
+      └── 11111q (5.1%)               ← quadrant: finer grouping
+           └── 22222o (0.3%)           ← octant: finest classification
+                └── 1egs_24_84         ← leaf: click to see disulfide
 ```
 
 **Branch length = occupancy.** The 23.4% -LHSpiral binary class gets a
