@@ -157,7 +157,8 @@ def text_tree(
     max_children : int
         Maximum children to show per node (0 = unlimited).
     max_depth : int
-        Maximum depth to descend (0 = root only, 4 = full hierarchy).
+        Maximum depth to descend (0 = root only, 3 = down to the octant
+        classes, 4 = their members too when ``show_members`` is set).
     show_members : bool
         Whether to show individual disulfide members at leaf nodes.
     show_occupancy : bool
@@ -269,7 +270,6 @@ def _node_color(data: TreeNodeData | None, node_key: str) -> str:
     level_colors = {
         "binary": "#e74c3c",
         "quadrant": "#e67e22",
-        "sextant": "#f1c40f",
         "octant": "#2ecc71",
     }
     return level_colors.get(data.level, "#3498db")
@@ -415,7 +415,6 @@ def png_tree(
         mpatches.Patch(color="#2c3e50", label="Root"),
         mpatches.Patch(color="#e74c3c", label="Binary (2\u2075)"),
         mpatches.Patch(color="#e67e22", label="Quadrant (4\u2075)"),
-        mpatches.Patch(color="#f1c40f", label="Sextant (6\u2075)"),
         mpatches.Patch(color="#2ecc71", label="Octant (8\u2075)"),
     ]
     if show_members:
@@ -443,7 +442,6 @@ _LEVEL_COLORS_RGB = {
     "root": (0.173, 0.243, 0.314),  # #2c3e50
     "binary": (0.906, 0.298, 0.235),  # #e74c3c
     "quadrant": (0.902, 0.494, 0.133),  # #e67e22
-    "sextant": (0.945, 0.769, 0.059),  # #f1c40f
     "octant": (0.180, 0.800, 0.443),  # #2ecc71
     "member": (0.584, 0.647, 0.651),  # #95a5a6
 }

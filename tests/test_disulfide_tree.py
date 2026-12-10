@@ -50,10 +50,13 @@ TreeNodeData = _dt_mod.TreeNodeData
 snippet_for_node = _dt_mod.snippet_for_node
 KnowledgeGraph = _gr_mod.KnowledgeGraph
 SemanticEdge = _gr_mod.SemanticEdge
+LEVELS = _dt_mod.LEVELS
+LEVEL_BASES = _dt_mod.LEVEL_BASES
+LEVEL_SUFFIXES = _dt_mod.LEVEL_SUFFIXES
 
 _QUADRANT_TO_BINARY = _dt_mod._QUADRANT_TO_BINARY
-_SEXTANT_TO_QUADRANT = _dt_mod._SEXTANT_TO_QUADRANT
-_OCTANT_TO_SEXTANT = _dt_mod._OCTANT_TO_SEXTANT
+_OCTANT_TO_QUADRANT = _dt_mod._OCTANT_TO_QUADRANT
+_digit_parent_map = _dt_mod._digit_parent_map
 
 
 # ---------------------------------------------------------------------------
@@ -111,19 +114,27 @@ class TestDigitParentMapping(unittest.TestCase):
         self.assertEqual(len(neg), 2, f"negative: {neg}")
         self.assertEqual(len(pos), 2, f"positive: {pos}")
 
-    def test_sextant_to_quadrant_coverage(self):
-        """Every sextant digit (1-6) maps to a valid quadrant digit (1-4)."""
-        for digit, parent in _SEXTANT_TO_QUADRANT.items():
-            self.assertIn(parent, [1, 2, 3, 4])
+    def test_octant_to_quadrant_partition(self):
+        """Two octant digits map to each quadrant digit."""
+        self.assertEqual(len(_OCTANT_TO_QUADRANT), 8)
+        for quadrant in (1, 2, 3, 4):
+            kids = [d for d, p in _OCTANT_TO_QUADRANT.items() if p == quadrant]
+            self.assertEqual(len(kids), 2, f"quadrant {quadrant}: {kids}")
 
-    def test_octant_to_sextant_coverage(self):
-        """Every octant digit (1-8) maps to a valid sextant digit (1-6)."""
-        for digit, parent in _OCTANT_TO_SEXTANT.items():
-            self.assertIn(parent, [1, 2, 3, 4, 5, 6])
+    def test_parent_map_contains_whole_segment(self):
+        """Both ends of a child segment classify to the mapped parent digit."""
+        for child_base, parent_base in ((4, 2), (8, 4)):
+            width = 360.0 / child_base
+            for digit, parent in _digit_parent_map(child_base, parent_base).items():
+                start = (child_base - digit) * width
+                for angle in (start, start + width - 1e-6):
+                    self.assertEqual(int(classify_angles([angle] * 5, parent_base)[0]), parent)
 
-    def test_octant_to_sextant_total(self):
-        """All 8 octant digits are mapped."""
-        self.assertEqual(len(_OCTANT_TO_SEXTANT), 8)
+    def test_bases_that_do_not_nest_are_refused(self):
+        """Sextant classes nest in neither direction with quadrant or octant."""
+        for child_base, parent_base in ((6, 4), (8, 6)):
+            with self.assertRaises(ValueError):
+                _digit_parent_map(child_base, parent_base)
 
 
 # ---------------------------------------------------------------------------
@@ -185,12 +196,11 @@ class TestParentClassId(unittest.TestCase):
         result = parent_class_id("11111", "quadrant", "binary")
         self.assertEqual(result, "00000")
 
-    def test_octant_to_sextant(self):
-        """Octant class maps to a valid sextant class."""
-        result = parent_class_id("88888", "octant", "sextant")
-        # Each result digit should be 1-6
-        for ch in result:
-            self.assertIn(int(ch), [1, 2, 3, 4, 5, 6])
+    def test_octant_to_quadrant(self):
+        """Octant class maps to the quadrant class that contains it."""
+        # octant digits 8,7 -> quadrant 4; 6,5 -> 3; 4,3 -> 2; 2,1 -> 1
+        result = parent_class_id("87541", "octant", "quadrant")
+        self.assertEqual(result, "44321")
 
 
 # ---------------------------------------------------------------------------
@@ -218,9 +228,10 @@ class TestDisulfideTree(unittest.TestCase):
         levels = self.tree.levels
         self.assertGreater(levels["quadrant"], 0)
 
-    def test_sextant_classes_created(self):
-        levels = self.tree.levels
-        self.assertGreater(levels["sextant"], 0)
+    def test_sextant_is_not_a_tier(self):
+        """Sextant classes do not nest, so the tree has no sextant nodes."""
+        self.assertNotIn("sextant", self.tree.levels)
+        self.assertFalse(any(v.level == "sextant" for v in self.tree._node_data.values()))
 
     def test_octant_classes_created(self):
         levels = self.tree.levels
@@ -261,6 +272,43 @@ class TestDisulfideTree(unittest.TestCase):
         """Binary-level occupancies should sum to total."""
         binary_occ = sum(v.occupancy for v in self.tree._node_data.values() if v.level == "binary")
         self.assertEqual(binary_occ, len(self.sslist))
+
+    def _tier_keys(self, ss):
+        """Node keys of one bond's own class at each tier, coarse to fine."""
+        return [
+            classify_angles(ss.torsion_array, LEVEL_BASES[level]) + LEVEL_SUFFIXES[level]
+            for level in LEVELS
+        ]
+
+    def test_every_member_sits_under_its_own_classes(self):
+        """Each bond's path from the root runs through its own class at every tier."""
+        for ss in self.sslist:
+            path = ["root"] + self._tier_keys(ss)
+            for parent, child in zip(path, path[1:]):
+                self.assertIn(child, self.tree.children(parent), f"{child} not under {parent}")
+            member_key = f"{ss.pdb_id}_{ss.proximal}_{ss.distal}"
+            self.assertIn(member_key, self.tree.members(path[-1]))
+
+    def test_child_occupancy_sums_to_parent(self):
+        """A class's occupancy is the sum of its children's, or its member count."""
+        for key, data in self.tree._node_data.items():
+            if data.level == LEVELS[-1]:
+                self.assertEqual(len(self.tree.members(key)), data.occupancy, key)
+            else:
+                kids = self.tree.children(key)
+                total = sum(self.tree.node_data(k).occupancy for k in kids)
+                self.assertEqual(total, data.occupancy, key)
+
+    def test_every_class_reachable_from_root(self):
+        """No class node is left without a parent."""
+        seen = set()
+        stack = ["root"]
+        while stack:
+            key = stack.pop()
+            if key not in seen:
+                seen.add(key)
+                stack.extend(self.tree.children(key))
+        self.assertEqual(seen, set(self.tree._node_data))
 
     def test_children_sorted_by_occupancy(self):
         """Children should be returned in descending occupancy order."""
@@ -311,6 +359,13 @@ class TestSnippets(unittest.TestCase):
         self.assertIn("-LHSpiral", snip["description"])
         self.assertIn("Allosteric", snip["description"])
         self.assertEqual(snip["occupancy"], 5000)
+
+    def test_member_snippet_reports_sextant_class(self):
+        """A bond still reports its sextant class, though the tree has no sextant tier."""
+        ss = self.sslist[0]
+        snip = self.tree.snippet(f"{ss.pdb_id}_{ss.proximal}_{ss.distal}")
+        self.assertEqual(set(snip["classes"]), {"binary", "quadrant", "sextant", "octant"})
+        self.assertEqual(snip["classes"]["sextant"], classify_angles(ss.torsion_array, 6))
 
     def test_unknown_node_snippet(self):
         snip = self.tree.snippet("nonexistent_node")

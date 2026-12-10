@@ -2,9 +2,15 @@
 DisulfideTree: Hierarchical classification tree for KGRAG integration.
 
 Builds a multi-level tree of disulfide structural classes:
-  binary (2^5=32) → quadrant (4^5=1024) → sextant (6^5=7776) → octant (8^5=32768) → members
+  binary (2^5=32) > quadrant (4^5=1024) > octant (8^5=32768) > members
 
-Each level refines the torsion-angle classification.  Branch lengths are
+Each level refines the torsion-angle classification: every octant class
+lies inside one quadrant class, and every quadrant class inside one binary
+class.  The sextant classes (6^5=7776) are a classification of their own,
+reported for each disulfide, and not a tier of the tree: 60 degree
+segments straddle the 90 and 45 degree ones, so a sextant class has no
+single quadrant parent and an octant class no single sextant parent.
+Branch lengths are
 proportional to occupancy (member count).  The tree is represented as a
 :class:`~proteusPy.graph_reasoner.KnowledgeGraph` so the
 :class:`~proteusPy.graph_reasoner.GraphReasoner` can traverse it.
@@ -18,7 +24,7 @@ a Python package for the manipulation and analysis of macromolecules.
 Author: Eric G. Suchanek, PhD
 Affiliation: Flux-Frontiers, https://github.com/Flux-Frontiers
 License: BSD
-Last revised: 2026-03-23 -egs-
+Last revised: 2026-12-10 -egs-
 """
 
 from __future__ import annotations
@@ -35,13 +41,15 @@ from proteusPy.graph_reasoner import KnowledgeGraph, SemanticEdge
 # Hierarchy constants
 # ---------------------------------------------------------------------------
 
-#: Classification levels in refinement order.
-LEVELS = ("binary", "quadrant", "sextant", "octant")
+#: Tiers of the tree in refinement order.  Each base is a multiple of the
+#: one before it, so each tier's classes nest inside the tier above.
+LEVELS = ("binary", "quadrant", "octant")
 
-#: Base (number of bins per dihedral) at each level.
+#: Base (number of bins per dihedral) of each classification.  Sextant is a
+#: classification but not a tier of the tree.
 LEVEL_BASES = {"binary": 2, "quadrant": 4, "sextant": 6, "octant": 8}
 
-#: Suffix character for class IDs at each level.
+#: Suffix character for class IDs of each classification.
 LEVEL_SUFFIXES = {"binary": "b", "quadrant": "q", "sextant": "s", "octant": "o"}
 
 #: Number of dihedral angles per disulfide.
@@ -84,8 +92,12 @@ def _digit_parent_map(child_base: int, parent_base: int) -> dict[int, int]:
     """Build a mapping from child digits to parent digits via center angles.
 
     For each child segment, compute its center angle and classify it at
-    the parent base.
+    the parent base.  The child base must be a multiple of the parent
+    base; otherwise some child segments straddle two parent segments and
+    no digit map nests.
     """
+    if child_base % parent_base:
+        raise ValueError(f"base {child_base} classes do not nest in base {parent_base} classes")
     mapping = {}
     for digit in range(1, child_base + 1):
         center = _segment_center(digit, child_base)
@@ -93,15 +105,13 @@ def _digit_parent_map(child_base: int, parent_base: int) -> dict[int, int]:
     return mapping
 
 
-# Pre-compute the three parent maps for the hierarchy.
+# Pre-compute the two parent maps for the hierarchy.
 _QUADRANT_TO_BINARY = _digit_parent_map(4, 2)
-_SEXTANT_TO_QUADRANT = _digit_parent_map(6, 4)
-_OCTANT_TO_SEXTANT = _digit_parent_map(8, 6)
+_OCTANT_TO_QUADRANT = _digit_parent_map(8, 4)
 
 _PARENT_MAPS = {
     ("quadrant", "binary"): _QUADRANT_TO_BINARY,
-    ("sextant", "quadrant"): _SEXTANT_TO_QUADRANT,
-    ("octant", "sextant"): _OCTANT_TO_SEXTANT,
+    ("octant", "quadrant"): _OCTANT_TO_QUADRANT,
 }
 
 
@@ -113,9 +123,10 @@ def parent_class_id(child_id: str, child_level: str, parent_level: str) -> str:
     child_id : str
         5-character class ID (digits only, no suffix).
     child_level : str
-        One of ``"quadrant"``, ``"sextant"``, ``"octant"``.
+        ``"quadrant"`` or ``"octant"``.
     parent_level : str
-        The next coarser level.
+        The next coarser tier: ``"binary"`` for quadrant, ``"quadrant"``
+        for octant.
 
     Returns
     -------
@@ -165,8 +176,8 @@ class TreeNodeData:
     class_id : str
         5-character class ID (e.g. ``"00000"``).
     level : str
-        One of ``"root"``, ``"binary"``, ``"quadrant"``, ``"sextant"``,
-        ``"octant"``, ``"member"``.
+        One of ``"root"``, ``"binary"``, ``"quadrant"``, ``"octant"``,
+        ``"member"``.
     occupancy : int
         Number of disulfide members in this class (and all children).
     occupancy_pct : float
@@ -284,7 +295,7 @@ def snippet_for_disulfide(ss) -> dict:
 class DisulfideTree:
     """Hierarchical classification tree for disulfide bonds.
 
-    Builds a four-level tree (binary → quadrant → sextant → octant) with
+    Builds a three-level tree (binary > quadrant > octant) with
     individual disulfides as leaves.  Branch weights reflect occupancy.
     The tree is stored as a :class:`KnowledgeGraph` for integration with
     the :class:`GraphReasoner` and KGRAG.
@@ -341,14 +352,14 @@ class DisulfideTree:
         if self._total == 0:
             return
 
-        # Step 1: classify every disulfide at all 4 levels
+        # Step 1: classify every disulfide at every tier
         members: dict[str, dict[str, list]] = {level: {} for level in LEVELS}
         member_angles: dict[str, list[np.ndarray]] = {level: {} for level in LEVELS}
 
         for ss in sslist:
             torsions = np.array(ss.torsion_array, dtype="d")
-            for level, base in LEVEL_BASES.items():
-                cid = classify_angles(torsions, base)
+            for level in LEVELS:
+                cid = classify_angles(torsions, LEVEL_BASES[level])
                 members[level].setdefault(cid, []).append(ss)
                 member_angles[level].setdefault(cid, []).append(torsions)
 
@@ -396,13 +407,8 @@ class DisulfideTree:
             weight = self._node_data[node_key].occupancy_pct / 100.0
             self._graph.add_edge(SemanticEdge("root", node_key, weight, "hierarchy"))
 
-        # binary → quadrant → sextant → octant
-        level_pairs = [
-            ("quadrant", "binary"),
-            ("sextant", "quadrant"),
-            ("octant", "sextant"),
-        ]
-        for child_level, parent_level in level_pairs:
+        # binary > quadrant > octant
+        for child_level, parent_level in zip(LEVELS[1:], LEVELS):
             child_suffix = LEVEL_SUFFIXES[child_level]
             parent_suffix = LEVEL_SUFFIXES[parent_level]
             for cid in members[child_level]:
@@ -504,7 +510,7 @@ class DisulfideTree:
         return (
             f"DisulfideTree(total={self._total}, "
             f"binary={lvl['binary']}, quadrant={lvl['quadrant']}, "
-            f"sextant={lvl['sextant']}, octant={lvl['octant']})"
+            f"octant={lvl['octant']})"
         )
 
 
