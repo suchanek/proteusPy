@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **Dead files in the repository.** `old/`, `analysis/`, `runs/`, stray root
+  files, duplicate logos and notebooks, workflow files that never ran, and the
+  copies in `data/` of files in `proteusPy/data/`. The Pepys, Nomic, MLP and
+  CIFAR-10 benchmarks, which are not disulfide work, move to the WaveRider
+  repository. The installed package is unchanged.
+
+### Fixed
+
+- **Links from the chapter, the JOSS paper and the README.**
+  `programs/DisulfideExtractor.py` runs the packaged extractor, and
+  `DisulfideClassesPlayground.ipynb` is back in `notebooks/`. The README's two
+  Qt viewer links point at `proteusPy/qt5viewer.py`.
+
 ## [0.102.0] - 2026-12-10
 
 ### Changed
