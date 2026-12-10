@@ -33,11 +33,7 @@ DATA_ASSETS = proteusPy/data/PDB_all_ss.pkl \
 TRACKED_PKL = proteusPy/data/SS_consensus_class_oct.pkl \
               proteusPy/data/SS_consensus_class_32.pkl \
               proteusPy/data/binary_class_metrics.pkl \
-              proteusPy/data/octant_class_metrics.pkl \
-              data/SS_consensus_class_oct.pkl \
-              data/SS_consensus_class_32.pkl \
-              data/binary_class_metrics.pkl \
-              data/octant_class_metrics.pkl
+              proteusPy/data/octant_class_metrics.pkl
 
 ifeq ($(OS_NAME), Darwin)
     RM := rm -rf

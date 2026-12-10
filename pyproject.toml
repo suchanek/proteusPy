@@ -24,8 +24,6 @@ build-backend = "poetry.core.masonry.api"
 [tool.poetry]
 packages = [{ include = "proteusPy" }]
 include = [
-    "proteusPy/README.md",
-    "proteusPy/CHANGELOG.md",
     "proteusPy/LICENSE",
     "proteusPy/data/pdb5rsa.ent",
     "proteusPy/data/ss_completed.txt",
@@ -177,7 +175,7 @@ build         = "*"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-exclude = ["notebooks/", "examples/", "old/"]
+exclude = ["notebooks/", "examples/"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP"]
@@ -213,4 +211,4 @@ include = ["proteusPy"]
 [tool.dockg]
 # Add extra directories to exclude beyond the built-in SKIP_DIRS.
 # SKIP_DIRS already covers: .dockg, .git, .venv, venv, __pycache__, node_modules, etc.
-exclude = ["bundles", "dist","data","lib","old","programs"]
+exclude = ["bundles", "dist","data","lib","programs"]

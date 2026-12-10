@@ -162,7 +162,7 @@ The [programs](https://github.com/suchanek/proteusPy/tree/master/programs) subdi
   ```
 
 - [DisulfideClass_Analysis.py](https://github.com/suchanek/proteusPy/blob/master/programs/DisulfideClass_Analysis.py): Extracts consensus structures for the binary, sextant and octant classes. Each consensus class is the average structure in torsional space for that class. The number of members of each class is determined by the `cutoff` chosen at the time of program run. These can be found in the `DATA_DIR` directory. This analysis is ongoing.
-- [qt5viewer.py](https://github.com/suchanek/proteusPy/blob/master/programs/qt5viewer.py): A simple PyQt5 viewer to examine disulfides in the database. Currently not working under Linux since I can't seem to get PyQt5 to build.
+- [qt5viewer.py](https://github.com/suchanek/proteusPy/blob/master/proteusPy/qt5viewer.py): A simple PyQt5 viewer to examine disulfides in the database. Currently not working under Linux since I can't seem to get PyQt5 to build.
   This program is now a part of the module itself and may be invoked with, (while within the environment):
 
     ```console
@@ -217,7 +217,7 @@ It's also possible to simply pull the Docker image directly from DockerHub and r
 
 Then open <http://localhost:5006/rcsb_viewer>. The loaded database needs about 7 GB of memory, so give Docker at least 8 GB (in Docker Desktop: **Settings > Resources > Memory**). With less, the viewer is killed while loading and the page refuses the connection.
 
-1) [qt5_viewer.py](https://github.com/suchanek/proteusPy/blob/master/proteusPy/qt5_viewer.py) - I have added a pyqt5-based viewer. This is similar to the ``Panel`` program but uses ``pyqt5`` for rendering. This works under Macos and Windows, but can't run under Linux due to the inability to install pyqt5. If you'd like to try it out under MacOS or Windows install proteusPy as above. After installation install the pyqt5 libraries with:
+1) [qt5viewer.py](https://github.com/suchanek/proteusPy/blob/master/proteusPy/qt5viewer.py) - I have added a pyqt5-based viewer. This is similar to the ``Panel`` program but uses ``pyqt5`` for rendering. This works under Macos and Windows, but can't run under Linux due to the inability to install pyqt5. If you'd like to try it out under MacOS or Windows install proteusPy as above. After installation install the pyqt5 libraries with:
 
 ```console
   $ pip install proteusPy[pyqt5]

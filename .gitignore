@@ -26,6 +26,9 @@ notebooks/.ipynb_checkpoints/
 .DS_Store
 **/.DS_Store
 
+# Claude Code settings and memory (private to this checkout)
+.claude/
+
 # VS Code
 .vscode/
 
