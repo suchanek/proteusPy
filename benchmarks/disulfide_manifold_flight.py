@@ -192,7 +192,7 @@ def _write_report(result, path_data, level_crossings, obs_summary, png_path, md_
         "",
         "---",
         "",
-        "## Class Hierarchy",
+        "## Classifications",
         "",
         "Disulfide bonds are classified by the sign/sector of each of the five",
         "backbone-independent dihedral angles (χ₁–χ₅) under four classifications:",
@@ -421,7 +421,7 @@ def main():
     #   - Octant is the finest grain: 45° sectors, 8^5 = 32768 possible classes.
     #   - Two maximally distant octant centroids sit at OPPOSITE ENDS of 5D space.
     #   - Any path between them MUST cross binary and quadrant boundaries along
-    #     the way — every binary and quadrant boundary is also an octant boundary,
+    #     the way: every binary and quadrant boundary is also an octant boundary,
     #     so you can't get from one extreme octant to another without traversing
     #     the whole hierarchy from the inside out. It crosses sextant boundaries
     #     too, though those are not part of the nesting.
