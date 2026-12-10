@@ -41,6 +41,12 @@ proteusPy/data/*.hdf5
 proteusPy/data/*.db
 
 # KG indices — databases and vectors are transient/reproducible; snapshots/ is tracked
+.filetreekg/graph.sqlite
+.filetreekg/graph.sqlite*
+.filetreekg/vectors.sqlite
+.filetreekg/vectors.sqlite*
+.filetreekg/models/
+
 .pycodekg/graph.sqlite
 .pycodekg/graph.sqlite*
 .pycodekg/models/
