@@ -41,6 +41,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the Worldwide Protein Data Bank Using proteusPy"; the proof corrections
   changed "RCSB" to "Worldwide". The DOI is unchanged.
 
+### Security
+
+- **Lock patched for 39 Dependabot alerts.** Relocked filelock 4.4.2 (30
+  alerts), soupsieve 4.1.4 (4, 2 high), tornado 6.6.2 (4) and pylint 4.2.0
+  (1), with astroid 4.4.1. No floor in `pyproject.toml` changes; none of
+  the four is imported by proteusPy itself. The suite passes on the new
+  lock.
+
 ## [0.101.1] - 2026-10-26
 
 ### Security
