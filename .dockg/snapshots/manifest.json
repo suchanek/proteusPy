@@ -1,6 +1,6 @@
 {
   "format": "1.0",
-  "last_update": "2026-10-26T18:34:00.060691+00:00",
+  "last_update": "2026-12-10T23:38:44.390594+00:00",
   "snapshots": [
     {
       "key": "2026-09-14T19:34:40.998227+00:00",
@@ -408,6 +408,52 @@
           "nodes": 323,
           "edges": 2289,
           "coverage_delta": -0.00019183932205646403,
+          "issues_delta": 0
+        }
+      }
+    },
+    {
+      "key": "0.102.0",
+      "branch": "release/v0.102.0",
+      "timestamp": "2026-12-10T23:38:44.388675+00:00",
+      "version": "0.102.0",
+      "subject": "repo:proteusPy",
+      "tool": "doc-kg",
+      "tool_version": "0.31.0",
+      "file": "0.102.0.json",
+      "metrics": {
+        "db_path": ".dockg/graph.sqlite",
+        "total_nodes": 2906,
+        "total_edges": 17745,
+        "node_counts": {
+          "chunk": 493,
+          "document": 17,
+          "entity": 865,
+          "keyword": 859,
+          "section": 269,
+          "topic": 403
+        },
+        "edge_counts": {
+          "CONTAINS": 762,
+          "CO_OCCURS_WITH": 11662,
+          "HAS_KEYWORD": 1971,
+          "HAS_TOPIC": 498,
+          "MENTIONS_ENTITY": 2061,
+          "NEXT": 217,
+          "REFERENCES": 1,
+          "SIMILAR_TO": 573
+        },
+        "meaningful_nodes": 2889,
+        "coverage_score": 0.9830966869506423,
+        "issues_count": 0,
+        "complexity_median": 18.0
+      },
+      "deltas": {
+        "vs_previous": null,
+        "vs_baseline": {
+          "nodes": 366,
+          "edges": 2547,
+          "coverage_delta": 8.697821277825479e-05,
           "issues_delta": 0
         }
       }

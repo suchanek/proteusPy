@@ -1,33 +1,39 @@
-# Release Notes -- v0.101.1
+# Release Notes -- v0.102.0
 
-> Released: 2026-10-26
+> Released: 2026-12-10
 
-A security release. It changes no code; it raises the floors of two
-dependencies and relocks five more, patching every open Dependabot alert and
-one vulnerability a full `pip-audit` found that Dependabot had not flagged.
+`DisulfideTree` now places every disulfide under classes that contain it. The
+tree runs binary > quadrant > octant; the sextant tier, which could not nest,
+is no longer part of it. The sextant classification itself stays.
 
 ## What changed
 
-**Pillow 13.** Pillow carried 41 alerts, 5 of them critical. The published
-0.101.0 declares `pillow>=12.3.0`, so a fresh install could resolve to a
-vulnerable Pillow; 0.101.1 declares `pillow>=13.0.0`. proteusPy's own Pillow
-calls (`Image.open`, `Resampling`, `ImageFont`) work unchanged, and the test
-suite passes on it.
+**The tree nests.** The old tree ran binary > quadrant > sextant > octant and
+chose each class's parent from the center angle of its segments. That works
+only when the finer base is a multiple of the coarser one. The 60 degree
+sextant segments straddle both the 90 degree quadrant edges and the 45 degree
+octant edges, so on the 5,000-bond subset 66% of the bonds sat under a quadrant
+class that was not their own, and 59% under a wrong sextant class. With bases
+2, 4 and 8, every bond sits under its own class at each tier, and a class's
+occupancy is the sum of its children's.
 
-**setuptools and the lock.** The setuptools floor is now 84.1.0. The lock
-moves certifi to 2026.10.23 (one critical alert), filelock to 4.2.4, and the
-development tools virtualenv to 21.14.13, nbconvert to 7.17.2 and
-jupyter-server to 2.21.1 (PYSEC-2026-4054).
+**Sextant classes are still here.** `classify_angles(angles, 6)`,
+`DisulfideClassManager` and the loader's sextant classes work as before.
 
-**Checked on a full install.** With every dependency group and extra
-installed, `pip-audit` finds no known vulnerabilities in the 246 installed
-packages, nor in the locked versions of the 25 Linux, CUDA and Windows
-packages a macOS install leaves out. `pip check` finds no broken
-requirements.
+**Security.** `poetry.lock` is updated for 39 Dependabot alerts in
+filelock, soupsieve, tornado and pylint. No dependency floor changes, so an
+existing environment should upgrade filelock and soupsieve itself.
+
+**Citation.** The README and `CITATION.cff` cite the Springer chapter by its
+final title.
 
 ## Upgrading
 
-Run `pip install -U proteusPy`. No code changes are needed.
+Run `pip install -U proteusPy filelock soupsieve`. Code that reads
+`tree.levels["sextant"]`, looks up tree nodes whose key ends in `s`, or calls
+`parent_class_id` with `"sextant"` must change: an octant class's parent is now
+a quadrant class. Octant classes are one level higher, so `max_depth=3` reaches
+them in `text_tree`, `png_tree` and `tree_3d`.
 
 ---
 
