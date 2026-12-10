@@ -36,6 +36,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   bonds. With the tiers at bases 2, 4 and 8 every bond sits under its own
   class at each tier and a class's occupancy is the sum of its children's.
   A parent map between bases that do not nest now raises `ValueError`.
+
+### Security
+
+- **Lock patched for 39 Dependabot alerts.** Relocked filelock 4.4.2 (30
+  alerts), soupsieve 4.1.4 (4, 2 high), tornado 6.6.2 (4) and pylint 4.2.0
+  (1), with astroid 4.4.1. No floor in `pyproject.toml` changes; none of
+  the four is imported by proteusPy itself. The suite passes on the new
+  lock.
 - **The chapter's title.** `CITATION.cff` and the README cite the Springer
   chapter by its final title, "Structural Analysis of Disulfide Bonds in
   the Worldwide Protein Data Bank Using proteusPy"; the proof corrections
