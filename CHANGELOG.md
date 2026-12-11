@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.103.0] - 2026-12-10
 
+### Changed
+
+- **turtlend 0.1.2 is the floor**, up from 0.1.1, and the lock moves to it.
+
 ### Removed
 
 - **Dead files in the repository.** `old/`, `analysis/`, `runs/`, stray root
