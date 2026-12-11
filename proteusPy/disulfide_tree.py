@@ -274,14 +274,14 @@ def snippet_for_disulfide(ss) -> dict:
         "proximal": ss.proximal,
         "distal": ss.distal,
         "torsions": torsions,
-        "energy": float(ss.torsion_energy),
+        "energy": float(ss.energy),
         "ca_distance": float(ss.ca_distance),
         "classes": classes,
         "description": (
             f"Disulfide bond in {ss.pdb_id} between "
             f"Cys{ss.proximal}-Cys{ss.distal}: "
             f"torsion angles [{angles_str}] deg, "
-            f"energy {ss.torsion_energy:.2f} kcal/mol, "
+            f"energy {ss.energy:.2f} kcal/mol, "
             f"binary class {classes['binary']}."
         ),
     }

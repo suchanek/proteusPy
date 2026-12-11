@@ -26,7 +26,7 @@ import unittest
 from numpy.testing import assert_allclose
 from scipy.optimize import minimize
 
-from proteusPy import Disulfide, load_disulfides_from_id
+from proteusPy import Disulfide, load_disulfides_from_id, snippet_for_disulfide
 from proteusPy.ProteusGlobals import DATA_DIR
 
 
@@ -107,6 +107,14 @@ class TestDisulfide(unittest.TestCase):
         ss2 = self.sslist[1]
 
         self.assertFalse(ss1 == ss2)
+
+    def test_snippet(self):
+        """A real Disulfide has every attribute its snippet reads."""
+        ss1 = self.sslist[0]
+        snip = snippet_for_disulfide(ss1)
+
+        self.assertEqual(snip["energy"], ss1.energy)
+        self.assertEqual(snip["ca_distance"], ss1.ca_distance)
 
 
 if __name__ == "__main__":

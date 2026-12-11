@@ -130,11 +130,7 @@ def main():
                 ss_node = tree.graph.get_node(m)
                 if hasattr(ss_node, "torsion_array"):
                     angles = ", ".join(f"{a:.1f}" for a in ss_node.torsion_array)
-                    energy = (
-                        f"{ss_node.torsion_energy:.2f}"
-                        if hasattr(ss_node, "torsion_energy")
-                        else "?"
-                    )
+                    energy = f"{ss_node.energy:.2f}" if hasattr(ss_node, "energy") else "?"
                     print(f"      {m}: [{angles}] E={energy} kcal/mol")
                 else:
                     print(f"      {m}")
