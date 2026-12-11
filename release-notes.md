@@ -21,6 +21,8 @@ torsions, energy and classes.
 Methods in Molecular Biology chapter and the JOSS paper work again. The
 installed package holds the same files as before.
 
+**turtlend 0.1.2 is the floor**, up from 0.1.1.
+
 ## Upgrading
 
 Run `pip install -U proteusPy`. Code that looks up a bond by the old key, such
