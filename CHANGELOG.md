@@ -26,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`DisulfideTree.snippet` on a single disulfide.** It raised
   `AttributeError`, because `snippet_for_disulfide` read `torsion_energy` and
   a `Disulfide` has `energy`.
+- **Bonds that differ only by chain are separate nodes.** `DisulfideTree` and
+  `graph_from_disulfides` named a bond by its PDB id and residue numbers, so
+  255 of the subset's 5,000 bonds and 8,701 of the full database's 175,277
+  had no node of their own. The key now carries the chains, as
+  in `2q7q_75D_140D`, and matches the database id; look up members by it.
 
 ## [0.102.0] - 2026-12-10
 

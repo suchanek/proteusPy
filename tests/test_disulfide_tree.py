@@ -71,6 +71,8 @@ class MockDisulfide:
         self.pdb_id = pdb_id
         self.proximal = proximal
         self.distal = distal
+        self.proximal_chain = "A"
+        self.distal_chain = "A"
         self.torsion_array = np.array(torsions, dtype="d")
         self.energy = energy
         self.ca_distance = ca_dist
@@ -286,8 +288,24 @@ class TestDisulfideTree(unittest.TestCase):
             path = ["root"] + self._tier_keys(ss)
             for parent, child in zip(path, path[1:]):
                 self.assertIn(child, self.tree.children(parent), f"{child} not under {parent}")
-            member_key = f"{ss.pdb_id}_{ss.proximal}_{ss.distal}"
+            member_key = f"{ss.pdb_id}_{ss.proximal}A_{ss.distal}A"
             self.assertIn(member_key, self.tree.members(path[-1]))
+
+    def test_bonds_differing_only_by_chain_are_separate_members(self):
+        """The same residues in two chains are two bonds, in the tree and the torsion graph."""
+        pair = [MockDisulfide("1abc", 26, 84, [-60.0] * 5) for _ in range(2)]
+        pair[1].proximal_chain = pair[1].distal_chain = "B"
+        keys = ["1abc_26A_84A", "1abc_26B_84B"]
+
+        tree = DisulfideTree(pair)
+        leaf = classify_angles(pair[0].torsion_array, 8) + "o"
+        self.assertEqual(sorted(tree.members(leaf)), keys)
+        for key, ss in zip(keys, pair):
+            self.assertIs(tree.graph.get_node(key), ss)
+            self.assertEqual(tree.snippet(key)["node_id"], key)
+
+        graph = _gr_mod.graph_from_disulfides(pair)
+        self.assertEqual(sorted(graph.node_ids), keys)
 
     def test_child_occupancy_sums_to_parent(self):
         """A class's occupancy is the sum of its children's, or its member count."""
@@ -363,7 +381,7 @@ class TestSnippets(unittest.TestCase):
     def test_member_snippet_reports_sextant_class(self):
         """A bond still reports its sextant class, though the tree has no sextant tier."""
         ss = self.sslist[0]
-        snip = self.tree.snippet(f"{ss.pdb_id}_{ss.proximal}_{ss.distal}")
+        snip = self.tree.snippet(f"{ss.pdb_id}_{ss.proximal}A_{ss.distal}A")
         self.assertEqual(set(snip["classes"]), {"binary", "quadrant", "sextant", "octant"})
         self.assertEqual(snip["classes"]["sextant"], classify_angles(ss.torsion_array, 6))
 

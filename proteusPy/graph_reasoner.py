@@ -960,6 +960,11 @@ class GraphReasoner:
 # ---------------------------------------------------------------------------
 
 
+def _disulfide_key(ss) -> str:
+    """Return a disulfide's node key, its database id, such as ``"2q7q_75D_140D"``."""
+    return f"{ss.pdb_id}_{ss.proximal}{ss.proximal_chain}_{ss.distal}{ss.distal_chain}"
+
+
 def graph_from_disulfides(sslist, edge_threshold: float = 10.0) -> KnowledgeGraph:
     """Build a :class:`KnowledgeGraph` from a DisulfideList.
 
@@ -982,7 +987,7 @@ def graph_from_disulfides(sslist, edge_threshold: float = 10.0) -> KnowledgeGrap
     graph = KnowledgeGraph(ndim=5, name="disulfide_torsion")
 
     for ss in sslist:
-        node_id = f"{ss.pdb_id}_{ss.proximal}_{ss.distal}"
+        node_id = _disulfide_key(ss)
         embedding = np.array(ss.torsion_array, dtype="d")
         graph.add_node(node_id, embedding, node=ss)
 

@@ -35,7 +35,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from proteusPy.graph_reasoner import KnowledgeGraph, SemanticEdge
+from proteusPy.graph_reasoner import KnowledgeGraph, SemanticEdge, _disulfide_key
 
 # ---------------------------------------------------------------------------
 # Hierarchy constants
@@ -269,7 +269,7 @@ def snippet_for_disulfide(ss) -> dict:
 
     return {
         "entity_type": "disulfide",
-        "node_id": f"{ss.pdb_id}_{ss.proximal}_{ss.distal}",
+        "node_id": _disulfide_key(ss),
         "pdb_id": ss.pdb_id,
         "proximal": ss.proximal,
         "distal": ss.distal,
@@ -423,7 +423,7 @@ class DisulfideTree:
         for cid, ss_list in members["octant"].items():
             oct_key = f"{cid}o"
             for ss in ss_list:
-                member_key = f"{ss.pdb_id}_{ss.proximal}_{ss.distal}"
+                member_key = _disulfide_key(ss)
                 if member_key not in self._graph:
                     emb = np.array(ss.torsion_array, dtype="d")
                     self._graph.add_node(member_key, emb, node=ss)
@@ -435,7 +435,7 @@ class DisulfideTree:
         Parameters
         ----------
         node_key : str
-            A node key like ``"00000b"`` (class) or ``"1egs_24_84"`` (member).
+            A node key like ``"00000b"`` (class) or ``"2q7q_75D_140D"`` (member).
 
         Returns
         -------

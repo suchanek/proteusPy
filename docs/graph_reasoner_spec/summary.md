@@ -154,7 +154,7 @@ root (175,000+ disulfides)
  └── 00000b  -LHSpiral (23.4%)        ← binary: click to see family
       └── 11111q (5.1%)               ← quadrant: finer grouping
            └── 22222o (0.3%)           ← octant: finest classification
-                └── 1egs_24_84         ← leaf: click to see disulfide
+                └── 2q7q_75D_140D      ← leaf: click to see disulfide
 ```
 
 **Branch length = occupancy.** The 23.4% -LHSpiral binary class gets a
