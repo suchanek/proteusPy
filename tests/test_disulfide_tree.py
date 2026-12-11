@@ -72,7 +72,7 @@ class MockDisulfide:
         self.proximal = proximal
         self.distal = distal
         self.torsion_array = np.array(torsions, dtype="d")
-        self.torsion_energy = energy
+        self.energy = energy
         self.ca_distance = ca_dist
 
     def __repr__(self):

@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `programs/DisulfideExtractor.py` runs the packaged extractor, and
   `DisulfideClassesPlayground.ipynb` is back in `notebooks/`. The README's two
   Qt viewer links point at `proteusPy/qt5viewer.py`.
+- **`DisulfideTree.snippet` on a single disulfide.** It raised
+  `AttributeError`, because `snippet_for_disulfide` read `torsion_energy` and
+  a `Disulfide` has `energy`.
 
 ## [0.102.0] - 2026-12-10
 
