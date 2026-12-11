@@ -1,0 +1,127 @@
+{
+  "key": "0.103.0",
+  "branch": "release/v0.103.0",
+  "timestamp": "2026-12-11T00:19:58.975879+00:00",
+  "version": "0.103.0",
+  "subject": "repo:proteusPy",
+  "tool": "doc-kg",
+  "tool_version": "0.31.0",
+  "tree_hash": "83b08ed2090b7029f066ece7fb92d79a30e72cce",
+  "metrics": {
+    "db_path": ".dockg/graph.sqlite",
+    "total_nodes": 2557,
+    "total_edges": 15049,
+    "node_counts": {
+      "chunk": 414,
+      "document": 12,
+      "entity": 771,
+      "keyword": 782,
+      "section": 212,
+      "topic": 366
+    },
+    "edge_counts": {
+      "CONTAINS": 626,
+      "CO_OCCURS_WITH": 10052,
+      "HAS_KEYWORD": 1656,
+      "HAS_TOPIC": 418,
+      "MENTIONS_ENTITY": 1667,
+      "NEXT": 198,
+      "REFERENCES": 1,
+      "SIMILAR_TO": 431
+    },
+    "meaningful_nodes": 2545,
+    "coverage_score": 0.9790660225442834,
+    "issues_count": 0,
+    "complexity_median": 17.0
+  },
+  "hotspots": [
+    {
+      "id": "chunk:README.md:0001",
+      "file_path": "README.md",
+      "label": "\ud83c\udf89 Announcement",
+      "references": 0,
+      "semantic_links": 20,
+      "total_links": 21
+    },
+    {
+      "id": "chunk:README.md:0044",
+      "file_path": "README.md",
+      "label": "Citing proteusPy",
+      "references": 0,
+      "semantic_links": 19,
+      "total_links": 20
+    },
+    {
+      "id": "chunk:README.md:0021",
+      "file_path": "README.md",
+      "label": "Usage",
+      "references": 0,
+      "semantic_links": 18,
+      "total_links": 19
+    },
+    {
+      "id": "chunk:README.md:0043",
+      "file_path": "README.md",
+      "label": "Citing proteusPy",
+      "references": 0,
+      "semantic_links": 18,
+      "total_links": 19
+    },
+    {
+      "id": "chunk:CHANGELOG.md:0071",
+      "file_path": "CHANGELOG.md",
+      "label": "Changed",
+      "references": 0,
+      "semantic_links": 17,
+      "total_links": 18
+    },
+    {
+      "id": "chunk:README.md:0002",
+      "file_path": "README.md",
+      "label": "\ud83c\udf89 Announcement",
+      "references": 0,
+      "semantic_links": 17,
+      "total_links": 18
+    },
+    {
+      "id": "chunk:docs/disulfide_schematic_README.md:0007",
+      "file_path": "docs/disulfide_schematic_README.md",
+      "label": "`create_disulfide_schematic`",
+      "references": 0,
+      "semantic_links": 17,
+      "total_links": 18
+    },
+    {
+      "id": "chunk:paper/paper.md:0000",
+      "file_path": "paper/paper.md",
+      "label": "chunk:0001",
+      "references": 0,
+      "semantic_links": 17,
+      "total_links": 18
+    },
+    {
+      "id": "chunk:benchmarks/disulfide_flight_results_report.md:0001",
+      "file_path": "benchmarks/disulfide_flight_results_report.md",
+      "label": "Provenance",
+      "references": 0,
+      "semantic_links": 17,
+      "total_links": 17
+    },
+    {
+      "id": "chunk:benchmarks/disulfide_flight_results_report.md:0002",
+      "file_path": "benchmarks/disulfide_flight_results_report.md",
+      "label": "Run Parameters",
+      "references": 0,
+      "semantic_links": 17,
+      "total_links": 17
+    }
+  ],
+  "issues": [],
+  "vs_previous": null,
+  "vs_baseline": {
+    "nodes": 17,
+    "edges": -149,
+    "coverage_delta": -0.003943686193580653,
+    "issues_delta": 0
+  }
+}

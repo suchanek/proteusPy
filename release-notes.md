@@ -1,39 +1,30 @@
-# Release Notes -- v0.102.0
+# Release Notes -- v0.103.0
 
 > Released: 2026-12-10
 
-`DisulfideTree` now places every disulfide under classes that contain it. The
-tree runs binary > quadrant > octant; the sextant tier, which could not nest,
-is no longer part of it. The sextant classification itself stays.
+Every disulfide now has its own node in `DisulfideTree` and in the graph
+`graph_from_disulfides` builds. Bonds that differ only by chain used to share
+one. This changes how you look up a bond.
 
 ## What changed
 
-**The tree nests.** The old tree ran binary > quadrant > sextant > octant and
-chose each class's parent from the center angle of its segments. That works
-only when the finer base is a multiple of the coarser one. The 60 degree
-sextant segments straddle both the 90 degree quadrant edges and the 45 degree
-octant edges, so on the 5,000-bond subset 66% of the bonds sat under a quadrant
-class that was not their own, and 59% under a wrong sextant class. With bases
-2, 4 and 8, every bond sits under its own class at each tier, and a class's
-occupancy is the sum of its children's.
+**Chains are part of a bond's key.** Both graphs named a bond by its PDB id and
+residue numbers, so the same bond in two chains of a structure was one node. In
+the full database, 8,701 of 175,277 bonds had no node of their own. The key is
+now the database id, such as `2q7q_75D_140D`.
 
-**Sextant classes are still here.** `classify_angles(angles, 6)`,
-`DisulfideClassManager` and the loader's sextant classes work as before.
+**Snippets work on a single bond.** `DisulfideTree.snippet` raised
+`AttributeError` when given a real disulfide. It now returns the bond's
+torsions, energy and classes.
 
-**Security.** `poetry.lock` is updated for 39 Dependabot alerts in
-filelock, soupsieve, tornado and pylint. No dependency floor changes, so an
-existing environment should upgrade filelock and soupsieve itself.
-
-**Citation.** The README and `CITATION.cff` cite the Springer chapter by its
-final title.
+**The repository is smaller.** Dead files are gone, and the links printed in the
+Methods in Molecular Biology chapter and the JOSS paper work again. The
+installed package holds the same files as before.
 
 ## Upgrading
 
-Run `pip install -U proteusPy filelock soupsieve`. Code that reads
-`tree.levels["sextant"]`, looks up tree nodes whose key ends in `s`, or calls
-`parent_class_id` with `"sextant"` must change: an octant class's parent is now
-a quadrant class. Octant classes are one level higher, so `max_depth=3` reaches
-them in `text_tree`, `png_tree` and `tree_3d`.
+Run `pip install -U proteusPy`. Code that looks up a bond by the old key, such
+as `1egs_24_84`, must add the chains: `1egs_24A_84A`.
 
 ---
 

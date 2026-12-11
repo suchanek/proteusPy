@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.103.0] - 2026-12-10
+
 ### Removed
 
 - **Dead files in the repository.** `old/`, `analysis/`, `runs/`, stray root

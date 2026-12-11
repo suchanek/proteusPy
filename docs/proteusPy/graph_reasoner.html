@@ -1309,68 +1309,73 @@
 </span><span id="L-960"><a href="#L-960"><span class="linenos"> 960</span></a><span class="c1"># ---------------------------------------------------------------------------</span>
 </span><span id="L-961"><a href="#L-961"><span class="linenos"> 961</span></a>
 </span><span id="L-962"><a href="#L-962"><span class="linenos"> 962</span></a>
-</span><span id="L-963"><a href="#L-963"><span class="linenos"> 963</span></a><span class="k">def</span><span class="w"> </span><span class="nf">graph_from_disulfides</span><span class="p">(</span><span class="n">sslist</span><span class="p">,</span> <span class="n">edge_threshold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">10.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">KnowledgeGraph</span><span class="p">:</span>
-</span><span id="L-964"><a href="#L-964"><span class="linenos"> 964</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Build a :class:`KnowledgeGraph` from a DisulfideList.</span>
-</span><span id="L-965"><a href="#L-965"><span class="linenos"> 965</span></a>
-</span><span id="L-966"><a href="#L-966"><span class="linenos"> 966</span></a><span class="sd">    Each disulfide becomes a node with its 5D torsion-angle vector as the</span>
-</span><span id="L-967"><a href="#L-967"><span class="linenos"> 967</span></a><span class="sd">    embedding.  A :class:`RadiusDiscoverer` with angular distance is</span>
-</span><span id="L-968"><a href="#L-968"><span class="linenos"> 968</span></a><span class="sd">    installed for lazy neighbor discovery.</span>
-</span><span id="L-969"><a href="#L-969"><span class="linenos"> 969</span></a>
-</span><span id="L-970"><a href="#L-970"><span class="linenos"> 970</span></a><span class="sd">    Parameters</span>
-</span><span id="L-971"><a href="#L-971"><span class="linenos"> 971</span></a><span class="sd">    ----------</span>
-</span><span id="L-972"><a href="#L-972"><span class="linenos"> 972</span></a><span class="sd">    sslist : DisulfideList</span>
-</span><span id="L-973"><a href="#L-973"><span class="linenos"> 973</span></a><span class="sd">        Source disulfide bonds.</span>
-</span><span id="L-974"><a href="#L-974"><span class="linenos"> 974</span></a><span class="sd">    edge_threshold : float</span>
-</span><span id="L-975"><a href="#L-975"><span class="linenos"> 975</span></a><span class="sd">        Angular distance threshold in degrees for edge discovery.</span>
-</span><span id="L-976"><a href="#L-976"><span class="linenos"> 976</span></a>
-</span><span id="L-977"><a href="#L-977"><span class="linenos"> 977</span></a><span class="sd">    Returns</span>
-</span><span id="L-978"><a href="#L-978"><span class="linenos"> 978</span></a><span class="sd">    -------</span>
-</span><span id="L-979"><a href="#L-979"><span class="linenos"> 979</span></a><span class="sd">    KnowledgeGraph</span>
-</span><span id="L-980"><a href="#L-980"><span class="linenos"> 980</span></a><span class="sd">        A 5-dimensional graph ready for reasoning.</span>
-</span><span id="L-981"><a href="#L-981"><span class="linenos"> 981</span></a><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="L-982"><a href="#L-982"><span class="linenos"> 982</span></a>    <span class="n">graph</span> <span class="o">=</span> <span class="n">KnowledgeGraph</span><span class="p">(</span><span class="n">ndim</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;disulfide_torsion&quot;</span><span class="p">)</span>
-</span><span id="L-983"><a href="#L-983"><span class="linenos"> 983</span></a>
-</span><span id="L-984"><a href="#L-984"><span class="linenos"> 984</span></a>    <span class="k">for</span> <span class="n">ss</span> <span class="ow">in</span> <span class="n">sslist</span><span class="p">:</span>
-</span><span id="L-985"><a href="#L-985"><span class="linenos"> 985</span></a>        <span class="n">node_id</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">ss</span><span class="o">.</span><span class="n">pdb_id</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">ss</span><span class="o">.</span><span class="n">proximal</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">ss</span><span class="o">.</span><span class="n">distal</span><span class="si">}</span><span class="s2">&quot;</span>
-</span><span id="L-986"><a href="#L-986"><span class="linenos"> 986</span></a>        <span class="n">embedding</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">ss</span><span class="o">.</span><span class="n">torsion_array</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;d&quot;</span><span class="p">)</span>
-</span><span id="L-987"><a href="#L-987"><span class="linenos"> 987</span></a>        <span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">node_id</span><span class="p">,</span> <span class="n">embedding</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="n">ss</span><span class="p">)</span>
+</span><span id="L-963"><a href="#L-963"><span class="linenos"> 963</span></a><span class="k">def</span><span class="w"> </span><span class="nf">_disulfide_key</span><span class="p">(</span><span class="n">ss</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="L-964"><a href="#L-964"><span class="linenos"> 964</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return a disulfide&#39;s node key, its database id, such as ``&quot;2q7q_75D_140D&quot;``.&quot;&quot;&quot;</span>
+</span><span id="L-965"><a href="#L-965"><span class="linenos"> 965</span></a>    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">ss</span><span class="o">.</span><span class="n">pdb_id</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">ss</span><span class="o">.</span><span class="n">proximal</span><span class="si">}{</span><span class="n">ss</span><span class="o">.</span><span class="n">proximal_chain</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">ss</span><span class="o">.</span><span class="n">distal</span><span class="si">}{</span><span class="n">ss</span><span class="o">.</span><span class="n">distal_chain</span><span class="si">}</span><span class="s2">&quot;</span>
+</span><span id="L-966"><a href="#L-966"><span class="linenos"> 966</span></a>
+</span><span id="L-967"><a href="#L-967"><span class="linenos"> 967</span></a>
+</span><span id="L-968"><a href="#L-968"><span class="linenos"> 968</span></a><span class="k">def</span><span class="w"> </span><span class="nf">graph_from_disulfides</span><span class="p">(</span><span class="n">sslist</span><span class="p">,</span> <span class="n">edge_threshold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">10.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">KnowledgeGraph</span><span class="p">:</span>
+</span><span id="L-969"><a href="#L-969"><span class="linenos"> 969</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Build a :class:`KnowledgeGraph` from a DisulfideList.</span>
+</span><span id="L-970"><a href="#L-970"><span class="linenos"> 970</span></a>
+</span><span id="L-971"><a href="#L-971"><span class="linenos"> 971</span></a><span class="sd">    Each disulfide becomes a node with its 5D torsion-angle vector as the</span>
+</span><span id="L-972"><a href="#L-972"><span class="linenos"> 972</span></a><span class="sd">    embedding.  A :class:`RadiusDiscoverer` with angular distance is</span>
+</span><span id="L-973"><a href="#L-973"><span class="linenos"> 973</span></a><span class="sd">    installed for lazy neighbor discovery.</span>
+</span><span id="L-974"><a href="#L-974"><span class="linenos"> 974</span></a>
+</span><span id="L-975"><a href="#L-975"><span class="linenos"> 975</span></a><span class="sd">    Parameters</span>
+</span><span id="L-976"><a href="#L-976"><span class="linenos"> 976</span></a><span class="sd">    ----------</span>
+</span><span id="L-977"><a href="#L-977"><span class="linenos"> 977</span></a><span class="sd">    sslist : DisulfideList</span>
+</span><span id="L-978"><a href="#L-978"><span class="linenos"> 978</span></a><span class="sd">        Source disulfide bonds.</span>
+</span><span id="L-979"><a href="#L-979"><span class="linenos"> 979</span></a><span class="sd">    edge_threshold : float</span>
+</span><span id="L-980"><a href="#L-980"><span class="linenos"> 980</span></a><span class="sd">        Angular distance threshold in degrees for edge discovery.</span>
+</span><span id="L-981"><a href="#L-981"><span class="linenos"> 981</span></a>
+</span><span id="L-982"><a href="#L-982"><span class="linenos"> 982</span></a><span class="sd">    Returns</span>
+</span><span id="L-983"><a href="#L-983"><span class="linenos"> 983</span></a><span class="sd">    -------</span>
+</span><span id="L-984"><a href="#L-984"><span class="linenos"> 984</span></a><span class="sd">    KnowledgeGraph</span>
+</span><span id="L-985"><a href="#L-985"><span class="linenos"> 985</span></a><span class="sd">        A 5-dimensional graph ready for reasoning.</span>
+</span><span id="L-986"><a href="#L-986"><span class="linenos"> 986</span></a><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="L-987"><a href="#L-987"><span class="linenos"> 987</span></a>    <span class="n">graph</span> <span class="o">=</span> <span class="n">KnowledgeGraph</span><span class="p">(</span><span class="n">ndim</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;disulfide_torsion&quot;</span><span class="p">)</span>
 </span><span id="L-988"><a href="#L-988"><span class="linenos"> 988</span></a>
-</span><span id="L-989"><a href="#L-989"><span class="linenos"> 989</span></a>    <span class="n">graph</span><span class="o">.</span><span class="n">add_discoverer</span><span class="p">(</span>
-</span><span id="L-990"><a href="#L-990"><span class="linenos"> 990</span></a>        <span class="n">RadiusDiscoverer</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="n">edge_threshold</span><span class="p">,</span> <span class="n">edge_type</span><span class="o">=</span><span class="s2">&quot;torsion&quot;</span><span class="p">,</span> <span class="n">angular</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="L-991"><a href="#L-991"><span class="linenos"> 991</span></a>    <span class="p">)</span>
-</span><span id="L-992"><a href="#L-992"><span class="linenos"> 992</span></a>
-</span><span id="L-993"><a href="#L-993"><span class="linenos"> 993</span></a>    <span class="k">return</span> <span class="n">graph</span>
-</span><span id="L-994"><a href="#L-994"><span class="linenos"> 994</span></a>
-</span><span id="L-995"><a href="#L-995"><span class="linenos"> 995</span></a>
-</span><span id="L-996"><a href="#L-996"><span class="linenos"> 996</span></a><span class="c1"># ---------------------------------------------------------------------------</span>
-</span><span id="L-997"><a href="#L-997"><span class="linenos"> 997</span></a><span class="c1"># Module exports</span>
-</span><span id="L-998"><a href="#L-998"><span class="linenos"> 998</span></a><span class="c1"># ---------------------------------------------------------------------------</span>
+</span><span id="L-989"><a href="#L-989"><span class="linenos"> 989</span></a>    <span class="k">for</span> <span class="n">ss</span> <span class="ow">in</span> <span class="n">sslist</span><span class="p">:</span>
+</span><span id="L-990"><a href="#L-990"><span class="linenos"> 990</span></a>        <span class="n">node_id</span> <span class="o">=</span> <span class="n">_disulfide_key</span><span class="p">(</span><span class="n">ss</span><span class="p">)</span>
+</span><span id="L-991"><a href="#L-991"><span class="linenos"> 991</span></a>        <span class="n">embedding</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">ss</span><span class="o">.</span><span class="n">torsion_array</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;d&quot;</span><span class="p">)</span>
+</span><span id="L-992"><a href="#L-992"><span class="linenos"> 992</span></a>        <span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">node_id</span><span class="p">,</span> <span class="n">embedding</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="n">ss</span><span class="p">)</span>
+</span><span id="L-993"><a href="#L-993"><span class="linenos"> 993</span></a>
+</span><span id="L-994"><a href="#L-994"><span class="linenos"> 994</span></a>    <span class="n">graph</span><span class="o">.</span><span class="n">add_discoverer</span><span class="p">(</span>
+</span><span id="L-995"><a href="#L-995"><span class="linenos"> 995</span></a>        <span class="n">RadiusDiscoverer</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="n">edge_threshold</span><span class="p">,</span> <span class="n">edge_type</span><span class="o">=</span><span class="s2">&quot;torsion&quot;</span><span class="p">,</span> <span class="n">angular</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="L-996"><a href="#L-996"><span class="linenos"> 996</span></a>    <span class="p">)</span>
+</span><span id="L-997"><a href="#L-997"><span class="linenos"> 997</span></a>
+</span><span id="L-998"><a href="#L-998"><span class="linenos"> 998</span></a>    <span class="k">return</span> <span class="n">graph</span>
 </span><span id="L-999"><a href="#L-999"><span class="linenos"> 999</span></a>
-</span><span id="L-1000"><a href="#L-1000"><span class="linenos">1000</span></a><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="L-1001"><a href="#L-1001"><span class="linenos">1001</span></a>    <span class="s2">&quot;angular_distance&quot;</span><span class="p">,</span>
-</span><span id="L-1002"><a href="#L-1002"><span class="linenos">1002</span></a>    <span class="s2">&quot;euclidean_distance&quot;</span><span class="p">,</span>
-</span><span id="L-1003"><a href="#L-1003"><span class="linenos">1003</span></a>    <span class="s2">&quot;SemanticEdge&quot;</span><span class="p">,</span>
-</span><span id="L-1004"><a href="#L-1004"><span class="linenos">1004</span></a>    <span class="s2">&quot;ReasoningPath&quot;</span><span class="p">,</span>
-</span><span id="L-1005"><a href="#L-1005"><span class="linenos">1005</span></a>    <span class="s2">&quot;KnowledgeGraph&quot;</span><span class="p">,</span>
-</span><span id="L-1006"><a href="#L-1006"><span class="linenos">1006</span></a>    <span class="s2">&quot;EdgeDiscoverer&quot;</span><span class="p">,</span>
-</span><span id="L-1007"><a href="#L-1007"><span class="linenos">1007</span></a>    <span class="s2">&quot;RadiusDiscoverer&quot;</span><span class="p">,</span>
-</span><span id="L-1008"><a href="#L-1008"><span class="linenos">1008</span></a>    <span class="s2">&quot;KNNDiscoverer&quot;</span><span class="p">,</span>
-</span><span id="L-1009"><a href="#L-1009"><span class="linenos">1009</span></a>    <span class="s2">&quot;DirectedDiscoverer&quot;</span><span class="p">,</span>
-</span><span id="L-1010"><a href="#L-1010"><span class="linenos">1010</span></a>    <span class="s2">&quot;SteeringStrategy&quot;</span><span class="p">,</span>
-</span><span id="L-1011"><a href="#L-1011"><span class="linenos">1011</span></a>    <span class="s2">&quot;TargetSteering&quot;</span><span class="p">,</span>
-</span><span id="L-1012"><a href="#L-1012"><span class="linenos">1012</span></a>    <span class="s2">&quot;GradientSteering&quot;</span><span class="p">,</span>
-</span><span id="L-1013"><a href="#L-1013"><span class="linenos">1013</span></a>    <span class="s2">&quot;ExplorationSteering&quot;</span><span class="p">,</span>
-</span><span id="L-1014"><a href="#L-1014"><span class="linenos">1014</span></a>    <span class="s2">&quot;GraphReasoner&quot;</span><span class="p">,</span>
-</span><span id="L-1015"><a href="#L-1015"><span class="linenos">1015</span></a>    <span class="s2">&quot;graph_from_disulfides&quot;</span><span class="p">,</span>
-</span><span id="L-1016"><a href="#L-1016"><span class="linenos">1016</span></a><span class="p">]</span>
-</span><span id="L-1017"><a href="#L-1017"><span class="linenos">1017</span></a>
-</span><span id="L-1018"><a href="#L-1018"><span class="linenos">1018</span></a>
-</span><span id="L-1019"><a href="#L-1019"><span class="linenos">1019</span></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
-</span><span id="L-1020"><a href="#L-1020"><span class="linenos">1020</span></a>    <span class="kn">import</span><span class="w"> </span><span class="nn">doctest</span>
-</span><span id="L-1021"><a href="#L-1021"><span class="linenos">1021</span></a>
-</span><span id="L-1022"><a href="#L-1022"><span class="linenos">1022</span></a>    <span class="n">doctest</span><span class="o">.</span><span class="n">testmod</span><span class="p">()</span>
+</span><span id="L-1000"><a href="#L-1000"><span class="linenos">1000</span></a>
+</span><span id="L-1001"><a href="#L-1001"><span class="linenos">1001</span></a><span class="c1"># ---------------------------------------------------------------------------</span>
+</span><span id="L-1002"><a href="#L-1002"><span class="linenos">1002</span></a><span class="c1"># Module exports</span>
+</span><span id="L-1003"><a href="#L-1003"><span class="linenos">1003</span></a><span class="c1"># ---------------------------------------------------------------------------</span>
+</span><span id="L-1004"><a href="#L-1004"><span class="linenos">1004</span></a>
+</span><span id="L-1005"><a href="#L-1005"><span class="linenos">1005</span></a><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="L-1006"><a href="#L-1006"><span class="linenos">1006</span></a>    <span class="s2">&quot;angular_distance&quot;</span><span class="p">,</span>
+</span><span id="L-1007"><a href="#L-1007"><span class="linenos">1007</span></a>    <span class="s2">&quot;euclidean_distance&quot;</span><span class="p">,</span>
+</span><span id="L-1008"><a href="#L-1008"><span class="linenos">1008</span></a>    <span class="s2">&quot;SemanticEdge&quot;</span><span class="p">,</span>
+</span><span id="L-1009"><a href="#L-1009"><span class="linenos">1009</span></a>    <span class="s2">&quot;ReasoningPath&quot;</span><span class="p">,</span>
+</span><span id="L-1010"><a href="#L-1010"><span class="linenos">1010</span></a>    <span class="s2">&quot;KnowledgeGraph&quot;</span><span class="p">,</span>
+</span><span id="L-1011"><a href="#L-1011"><span class="linenos">1011</span></a>    <span class="s2">&quot;EdgeDiscoverer&quot;</span><span class="p">,</span>
+</span><span id="L-1012"><a href="#L-1012"><span class="linenos">1012</span></a>    <span class="s2">&quot;RadiusDiscoverer&quot;</span><span class="p">,</span>
+</span><span id="L-1013"><a href="#L-1013"><span class="linenos">1013</span></a>    <span class="s2">&quot;KNNDiscoverer&quot;</span><span class="p">,</span>
+</span><span id="L-1014"><a href="#L-1014"><span class="linenos">1014</span></a>    <span class="s2">&quot;DirectedDiscoverer&quot;</span><span class="p">,</span>
+</span><span id="L-1015"><a href="#L-1015"><span class="linenos">1015</span></a>    <span class="s2">&quot;SteeringStrategy&quot;</span><span class="p">,</span>
+</span><span id="L-1016"><a href="#L-1016"><span class="linenos">1016</span></a>    <span class="s2">&quot;TargetSteering&quot;</span><span class="p">,</span>
+</span><span id="L-1017"><a href="#L-1017"><span class="linenos">1017</span></a>    <span class="s2">&quot;GradientSteering&quot;</span><span class="p">,</span>
+</span><span id="L-1018"><a href="#L-1018"><span class="linenos">1018</span></a>    <span class="s2">&quot;ExplorationSteering&quot;</span><span class="p">,</span>
+</span><span id="L-1019"><a href="#L-1019"><span class="linenos">1019</span></a>    <span class="s2">&quot;GraphReasoner&quot;</span><span class="p">,</span>
+</span><span id="L-1020"><a href="#L-1020"><span class="linenos">1020</span></a>    <span class="s2">&quot;graph_from_disulfides&quot;</span><span class="p">,</span>
+</span><span id="L-1021"><a href="#L-1021"><span class="linenos">1021</span></a><span class="p">]</span>
+</span><span id="L-1022"><a href="#L-1022"><span class="linenos">1022</span></a>
 </span><span id="L-1023"><a href="#L-1023"><span class="linenos">1023</span></a>
-</span><span id="L-1024"><a href="#L-1024"><span class="linenos">1024</span></a><span class="c1"># End of file</span>
+</span><span id="L-1024"><a href="#L-1024"><span class="linenos">1024</span></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+</span><span id="L-1025"><a href="#L-1025"><span class="linenos">1025</span></a>    <span class="kn">import</span><span class="w"> </span><span class="nn">doctest</span>
+</span><span id="L-1026"><a href="#L-1026"><span class="linenos">1026</span></a>
+</span><span id="L-1027"><a href="#L-1027"><span class="linenos">1027</span></a>    <span class="n">doctest</span><span class="o">.</span><span class="n">testmod</span><span class="p">()</span>
+</span><span id="L-1028"><a href="#L-1028"><span class="linenos">1028</span></a>
+</span><span id="L-1029"><a href="#L-1029"><span class="linenos">1029</span></a><span class="c1"># End of file</span>
 </span></pre></div>
 
 
@@ -4298,37 +4303,37 @@ revisit backtracked nodes, forcing exploration of alternatives.</p>
 
     </div>
     <a class="headerlink" href="#graph_from_disulfides"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="graph_from_disulfides-964"><a href="#graph_from_disulfides-964"><span class="linenos">964</span></a><span class="k">def</span><span class="w"> </span><span class="nf">graph_from_disulfides</span><span class="p">(</span><span class="n">sslist</span><span class="p">,</span> <span class="n">edge_threshold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">10.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">KnowledgeGraph</span><span class="p">:</span>
-</span><span id="graph_from_disulfides-965"><a href="#graph_from_disulfides-965"><span class="linenos">965</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Build a :class:`KnowledgeGraph` from a DisulfideList.</span>
-</span><span id="graph_from_disulfides-966"><a href="#graph_from_disulfides-966"><span class="linenos">966</span></a>
-</span><span id="graph_from_disulfides-967"><a href="#graph_from_disulfides-967"><span class="linenos">967</span></a><span class="sd">    Each disulfide becomes a node with its 5D torsion-angle vector as the</span>
-</span><span id="graph_from_disulfides-968"><a href="#graph_from_disulfides-968"><span class="linenos">968</span></a><span class="sd">    embedding.  A :class:`RadiusDiscoverer` with angular distance is</span>
-</span><span id="graph_from_disulfides-969"><a href="#graph_from_disulfides-969"><span class="linenos">969</span></a><span class="sd">    installed for lazy neighbor discovery.</span>
-</span><span id="graph_from_disulfides-970"><a href="#graph_from_disulfides-970"><span class="linenos">970</span></a>
-</span><span id="graph_from_disulfides-971"><a href="#graph_from_disulfides-971"><span class="linenos">971</span></a><span class="sd">    Parameters</span>
-</span><span id="graph_from_disulfides-972"><a href="#graph_from_disulfides-972"><span class="linenos">972</span></a><span class="sd">    ----------</span>
-</span><span id="graph_from_disulfides-973"><a href="#graph_from_disulfides-973"><span class="linenos">973</span></a><span class="sd">    sslist : DisulfideList</span>
-</span><span id="graph_from_disulfides-974"><a href="#graph_from_disulfides-974"><span class="linenos">974</span></a><span class="sd">        Source disulfide bonds.</span>
-</span><span id="graph_from_disulfides-975"><a href="#graph_from_disulfides-975"><span class="linenos">975</span></a><span class="sd">    edge_threshold : float</span>
-</span><span id="graph_from_disulfides-976"><a href="#graph_from_disulfides-976"><span class="linenos">976</span></a><span class="sd">        Angular distance threshold in degrees for edge discovery.</span>
-</span><span id="graph_from_disulfides-977"><a href="#graph_from_disulfides-977"><span class="linenos">977</span></a>
-</span><span id="graph_from_disulfides-978"><a href="#graph_from_disulfides-978"><span class="linenos">978</span></a><span class="sd">    Returns</span>
-</span><span id="graph_from_disulfides-979"><a href="#graph_from_disulfides-979"><span class="linenos">979</span></a><span class="sd">    -------</span>
-</span><span id="graph_from_disulfides-980"><a href="#graph_from_disulfides-980"><span class="linenos">980</span></a><span class="sd">    KnowledgeGraph</span>
-</span><span id="graph_from_disulfides-981"><a href="#graph_from_disulfides-981"><span class="linenos">981</span></a><span class="sd">        A 5-dimensional graph ready for reasoning.</span>
-</span><span id="graph_from_disulfides-982"><a href="#graph_from_disulfides-982"><span class="linenos">982</span></a><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="graph_from_disulfides-983"><a href="#graph_from_disulfides-983"><span class="linenos">983</span></a>    <span class="n">graph</span> <span class="o">=</span> <span class="n">KnowledgeGraph</span><span class="p">(</span><span class="n">ndim</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;disulfide_torsion&quot;</span><span class="p">)</span>
-</span><span id="graph_from_disulfides-984"><a href="#graph_from_disulfides-984"><span class="linenos">984</span></a>
-</span><span id="graph_from_disulfides-985"><a href="#graph_from_disulfides-985"><span class="linenos">985</span></a>    <span class="k">for</span> <span class="n">ss</span> <span class="ow">in</span> <span class="n">sslist</span><span class="p">:</span>
-</span><span id="graph_from_disulfides-986"><a href="#graph_from_disulfides-986"><span class="linenos">986</span></a>        <span class="n">node_id</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">ss</span><span class="o">.</span><span class="n">pdb_id</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">ss</span><span class="o">.</span><span class="n">proximal</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">ss</span><span class="o">.</span><span class="n">distal</span><span class="si">}</span><span class="s2">&quot;</span>
-</span><span id="graph_from_disulfides-987"><a href="#graph_from_disulfides-987"><span class="linenos">987</span></a>        <span class="n">embedding</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">ss</span><span class="o">.</span><span class="n">torsion_array</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;d&quot;</span><span class="p">)</span>
-</span><span id="graph_from_disulfides-988"><a href="#graph_from_disulfides-988"><span class="linenos">988</span></a>        <span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">node_id</span><span class="p">,</span> <span class="n">embedding</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="n">ss</span><span class="p">)</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="graph_from_disulfides-969"><a href="#graph_from_disulfides-969"><span class="linenos">969</span></a><span class="k">def</span><span class="w"> </span><span class="nf">graph_from_disulfides</span><span class="p">(</span><span class="n">sslist</span><span class="p">,</span> <span class="n">edge_threshold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">10.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">KnowledgeGraph</span><span class="p">:</span>
+</span><span id="graph_from_disulfides-970"><a href="#graph_from_disulfides-970"><span class="linenos">970</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Build a :class:`KnowledgeGraph` from a DisulfideList.</span>
+</span><span id="graph_from_disulfides-971"><a href="#graph_from_disulfides-971"><span class="linenos">971</span></a>
+</span><span id="graph_from_disulfides-972"><a href="#graph_from_disulfides-972"><span class="linenos">972</span></a><span class="sd">    Each disulfide becomes a node with its 5D torsion-angle vector as the</span>
+</span><span id="graph_from_disulfides-973"><a href="#graph_from_disulfides-973"><span class="linenos">973</span></a><span class="sd">    embedding.  A :class:`RadiusDiscoverer` with angular distance is</span>
+</span><span id="graph_from_disulfides-974"><a href="#graph_from_disulfides-974"><span class="linenos">974</span></a><span class="sd">    installed for lazy neighbor discovery.</span>
+</span><span id="graph_from_disulfides-975"><a href="#graph_from_disulfides-975"><span class="linenos">975</span></a>
+</span><span id="graph_from_disulfides-976"><a href="#graph_from_disulfides-976"><span class="linenos">976</span></a><span class="sd">    Parameters</span>
+</span><span id="graph_from_disulfides-977"><a href="#graph_from_disulfides-977"><span class="linenos">977</span></a><span class="sd">    ----------</span>
+</span><span id="graph_from_disulfides-978"><a href="#graph_from_disulfides-978"><span class="linenos">978</span></a><span class="sd">    sslist : DisulfideList</span>
+</span><span id="graph_from_disulfides-979"><a href="#graph_from_disulfides-979"><span class="linenos">979</span></a><span class="sd">        Source disulfide bonds.</span>
+</span><span id="graph_from_disulfides-980"><a href="#graph_from_disulfides-980"><span class="linenos">980</span></a><span class="sd">    edge_threshold : float</span>
+</span><span id="graph_from_disulfides-981"><a href="#graph_from_disulfides-981"><span class="linenos">981</span></a><span class="sd">        Angular distance threshold in degrees for edge discovery.</span>
+</span><span id="graph_from_disulfides-982"><a href="#graph_from_disulfides-982"><span class="linenos">982</span></a>
+</span><span id="graph_from_disulfides-983"><a href="#graph_from_disulfides-983"><span class="linenos">983</span></a><span class="sd">    Returns</span>
+</span><span id="graph_from_disulfides-984"><a href="#graph_from_disulfides-984"><span class="linenos">984</span></a><span class="sd">    -------</span>
+</span><span id="graph_from_disulfides-985"><a href="#graph_from_disulfides-985"><span class="linenos">985</span></a><span class="sd">    KnowledgeGraph</span>
+</span><span id="graph_from_disulfides-986"><a href="#graph_from_disulfides-986"><span class="linenos">986</span></a><span class="sd">        A 5-dimensional graph ready for reasoning.</span>
+</span><span id="graph_from_disulfides-987"><a href="#graph_from_disulfides-987"><span class="linenos">987</span></a><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="graph_from_disulfides-988"><a href="#graph_from_disulfides-988"><span class="linenos">988</span></a>    <span class="n">graph</span> <span class="o">=</span> <span class="n">KnowledgeGraph</span><span class="p">(</span><span class="n">ndim</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;disulfide_torsion&quot;</span><span class="p">)</span>
 </span><span id="graph_from_disulfides-989"><a href="#graph_from_disulfides-989"><span class="linenos">989</span></a>
-</span><span id="graph_from_disulfides-990"><a href="#graph_from_disulfides-990"><span class="linenos">990</span></a>    <span class="n">graph</span><span class="o">.</span><span class="n">add_discoverer</span><span class="p">(</span>
-</span><span id="graph_from_disulfides-991"><a href="#graph_from_disulfides-991"><span class="linenos">991</span></a>        <span class="n">RadiusDiscoverer</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="n">edge_threshold</span><span class="p">,</span> <span class="n">edge_type</span><span class="o">=</span><span class="s2">&quot;torsion&quot;</span><span class="p">,</span> <span class="n">angular</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="graph_from_disulfides-992"><a href="#graph_from_disulfides-992"><span class="linenos">992</span></a>    <span class="p">)</span>
-</span><span id="graph_from_disulfides-993"><a href="#graph_from_disulfides-993"><span class="linenos">993</span></a>
-</span><span id="graph_from_disulfides-994"><a href="#graph_from_disulfides-994"><span class="linenos">994</span></a>    <span class="k">return</span> <span class="n">graph</span>
+</span><span id="graph_from_disulfides-990"><a href="#graph_from_disulfides-990"><span class="linenos">990</span></a>    <span class="k">for</span> <span class="n">ss</span> <span class="ow">in</span> <span class="n">sslist</span><span class="p">:</span>
+</span><span id="graph_from_disulfides-991"><a href="#graph_from_disulfides-991"><span class="linenos">991</span></a>        <span class="n">node_id</span> <span class="o">=</span> <span class="n">_disulfide_key</span><span class="p">(</span><span class="n">ss</span><span class="p">)</span>
+</span><span id="graph_from_disulfides-992"><a href="#graph_from_disulfides-992"><span class="linenos">992</span></a>        <span class="n">embedding</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">ss</span><span class="o">.</span><span class="n">torsion_array</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;d&quot;</span><span class="p">)</span>
+</span><span id="graph_from_disulfides-993"><a href="#graph_from_disulfides-993"><span class="linenos">993</span></a>        <span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">node_id</span><span class="p">,</span> <span class="n">embedding</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="n">ss</span><span class="p">)</span>
+</span><span id="graph_from_disulfides-994"><a href="#graph_from_disulfides-994"><span class="linenos">994</span></a>
+</span><span id="graph_from_disulfides-995"><a href="#graph_from_disulfides-995"><span class="linenos">995</span></a>    <span class="n">graph</span><span class="o">.</span><span class="n">add_discoverer</span><span class="p">(</span>
+</span><span id="graph_from_disulfides-996"><a href="#graph_from_disulfides-996"><span class="linenos">996</span></a>        <span class="n">RadiusDiscoverer</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="n">edge_threshold</span><span class="p">,</span> <span class="n">edge_type</span><span class="o">=</span><span class="s2">&quot;torsion&quot;</span><span class="p">,</span> <span class="n">angular</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="graph_from_disulfides-997"><a href="#graph_from_disulfides-997"><span class="linenos">997</span></a>    <span class="p">)</span>
+</span><span id="graph_from_disulfides-998"><a href="#graph_from_disulfides-998"><span class="linenos">998</span></a>
+</span><span id="graph_from_disulfides-999"><a href="#graph_from_disulfides-999"><span class="linenos">999</span></a>    <span class="k">return</span> <span class="n">graph</span>
 </span></pre></div>
 
 
