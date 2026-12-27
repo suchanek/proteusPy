@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **docutils 0.23.2** in the lock, for CVE-2026-144963 (high) and
+  CVE-2026-144966, both fixed in 0.23.1. Only the development tools use it.
+
 ## [0.103.0] - 2026-12-10
 
 ### Changed
