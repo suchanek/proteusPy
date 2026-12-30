@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **pyarrow 27.0.0** in the lock, for CVE-2026-111497 (critical), a flaw in
+  the Brotli decoder it carries, fixed in 26.0.1. The backbone loader reads
+  and writes Parquet files with it.
 - **docutils 0.23.2** in the lock, for CVE-2026-144963 (high) and
   CVE-2026-144966, both fixed in 0.23.1. Only the development tools use it.
 - **kaleido 1.5.2** in the lock, up from 1.3.0. It does not use orjson, which
